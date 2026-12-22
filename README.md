@@ -14,7 +14,7 @@ There are two versions of this project:
 | When | February to June 2026 | Started in December 2026, still being developed |
 | Languages | English | English, French and Arabic |
 | Built with | Next.js, TypeScript, Tailwind CSS, Supabase | Next.js, TypeScript, Payload CMS, PostgreSQL |
-| Design | Nihad Beniman, lead designer | Essam Alarbashli |
+| Design | Nihad Beniman and Essam Alarbashli | Essam Alarbashli |
 | Development | Essam Alarbashli | Essam Alarbashli |
 
 ## The live version
