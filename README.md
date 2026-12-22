@@ -1,69 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hiking Seekers: trip booking website
 
-## Getting Started
+A booking site for a hiking agency in Algiers. Customers choose a trip and request places, and the team confirms them and takes payment in cash.
 
-First, run the development server:
+![Hiking Seekers home page on desktop and a trip page on a phone](docs/images/hiking-seekers-01-cover.jpg)
+
+**Live site:** [hiking-seekers-web.vercel.app](https://hiking-seekers-web.vercel.app)
+
+There are two versions of this project:
+
+| | First version | Live version |
+| --- | --- | --- |
+| Where | The code in this repository | Private repository, because it is a client project |
+| When | February to June 2026 | Started in December 2026, still being developed |
+| Languages | English | English, French and Arabic |
+| Built with | Next.js, TypeScript, Tailwind CSS, Supabase | Next.js, TypeScript, Payload CMS, PostgreSQL |
+| Design | Nihad Beniman, lead designer | Essam Alarbashli |
+| Development | Essam Alarbashli | Essam Alarbashli |
+
+## The live version
+
+I rebuilt the site so the agency can manage its own trips, dates and photos in three languages.
+
+- **Requests, not online payment.** Customers pay in cash on the day, so the site takes booking requests. A place is taken only when the team confirms it, so an unconfirmed request never blocks someone else.
+- **A waitlist for full trips.** When a trip has no places left, new requests are waitlisted.
+- **Three languages, one set of content.** If a French or Arabic translation is missing, visitors see the English text, and the team sees a marker in the admin panel.
+- **An admin panel for daily work.** The team follows each booking from new to confirmed, sees who to contact before tomorrow's trip and marks attendance.
+- **Tested.** Playwright and Vitest tests cover booking, the admin panel and all three languages. In a check on 20 December 2026, axe found no WCAG 2.1 A or AA problems on the 27 public pages tested.
+
+![The home page in English, French and Arabic](docs/images/hiking-seekers-02-three-languages.jpg)
+
+![Trip list, trip page and Arabic home page on phones](docs/images/hiking-seekers-03-phone.jpg)
+
+![Booking request form, from the design file](docs/images/hiking-seekers-05-booking-design.jpg)
+
+![Admin screen for tomorrow’s trips, from the design file](docs/images/hiking-seekers-04-admin-design.jpg)
+
+*The booking form and admin images come from the design file and use sample data.*
+
+I use AI coding tools on this project and review what they produce.
+
+## The first version
+
+This repository has the public pages, a booking form for one or more people, and an admin dashboard to schedule trips and approve or reject bookings.
+
+### Run it
+
+You need Node.js and a Supabase project of your own. The database schema is not included, so the pages run but booking and the dashboard need matching tables.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set these in `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then open [http://localhost:3000](http://localhost:3000). On Linux, first rename `app/data/trips.ts` to `Trips.ts`, because the imports use a capital letter.
 
-## Learn More
+### Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What it holds |
+| --- | --- |
+| `app/page.tsx`, `app/trips`, `app/about`, `app/contact` | Public pages |
+| `app/Components` | Shared parts such as the trip cards and booking form |
+| `app/admin` | Sign-in and the dashboard |
+| `app/api/bookings` | Saves a booking and the people on it |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-page.tsx (the manager — holds all state, fetches data)
-│
-├── DashboardHeader.tsx
-│   → Just the green top bar. Receives two functions: onRefresh and onSignOut.
-│   → No state of its own. Completely dumb display component.
-│
-├── StatsCards.tsx  
-│   → The 4 white cards (Total, Pending, Approved, Rejected).
-│   → Receives the bookings array and loading state, calculates the numbers itself.
-│
-├── BookingsTab.tsx
-│   → The entire bookings tab content including the filter buttons.
-│   → Receives bookings, loading state, and the updateStatus function.
-│   → Has its own local state for which filter is active and which booking is expanded.
-│
-│   └── BookingCard.tsx (used inside BookingsTab)
-│       → A single booking row. Expandable to show participants.
-│       → Receives one booking object and the updateStatus function.
-│
-├── ScheduleTab.tsx
-│   → The entire schedule tab — the form on the left, trip list on the right.
-│   → Has its own local state for the form fields.
-│   → Receives scheduledTrips array and two functions: onTripScheduled, onTripCancelled.
-│
-│   └── ScheduledTripCard.tsx (used inside ScheduleTab)
-│       → A single scheduled trip row with Cancel button and new "View Details" button.
-│       → Receives one trip and onCancel, onViewDetails functions.
-│
-└── TripDetailModal.tsx
-    → A modal that slides in when you click "View Details" on a scheduled trip.
-    → Shows trip info + all bookings for that trip + approve/reject actions.
-    → Receives the selected trip and all bookings, plus onClose and onStatusUpdate.
+In the dashboard, `page.tsx` loads the data and passes it down. `BookingsTab` and `ScheduleTab` handle the two main views, and `TripDetailModal` shows one trip with its bookings.
